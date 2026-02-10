@@ -2,7 +2,6 @@
 session_start();
 require "config.php";
 
-// بتحقق من وجود order_id
 if (!isset($_POST["order_id"])) {
     header("Location: orders.php");
     exit;
@@ -10,7 +9,6 @@ if (!isset($_POST["order_id"])) {
 
 $order_id = $_POST["order_id"];
 
-// بحدث حالة الطلب بخليها مكنسلة
 $sql = "UPDATE orders SET status = 'Canceled' WHERE order_id = $order_id";
 
 if ($conn->query($sql)) {

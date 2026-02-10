@@ -23,14 +23,12 @@ if ($result->num_rows == 0) {
 }
 $order = $result->fetch_assoc();
 
-// بجيب المنتجات داخل الطلب (مع الصور والاسامي)
 $items_sql = "SELECT oa.*, a.arrangement_name, a.image_url 
               FROM order_arrangements oa 
               JOIN arrangements a ON oa.arrangement_id = a.arrangement_id 
               WHERE oa.order_id = $order_id";
 $items_result = $conn->query($items_sql);
 
-// بجيب الوردات المخصصة اذا الزبون نسق من عنده
 $custom_items_sql = "SELECT cof.*, f.flower_name, f.image_url, f.unit_price 
                      FROM custom_order_flowers cof 
                      JOIN flowers f ON cof.flower_id = f.flower_id 
@@ -152,8 +150,8 @@ $custom_items_result = $conn->query($custom_items_sql);
               <?php
               if ($custom_items_result->num_rows > 0) {
                 while ($c_item = $custom_items_result->fetch_assoc()) {
-                  $row_total = $c_item['subtotal'];// أو quantity * unit_price
-                  $items_subtotal += $row_total;// بضيفه للمجموع الكلي للعرض
+                  $row_total = $c_item['subtotal'];
+                  $items_subtotal += $row_total;
               ?>
                   <div class="order-item custom-flower-item" style="background-color: #f9f9f9;">
                     <img src="<?php echo $c_item['image_url']; ?>" alt="<?php echo $c_item['flower_name']; ?>" class="item-image">

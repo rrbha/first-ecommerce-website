@@ -2,7 +2,6 @@
 session_start();
 require "config.php";
 
-// عشان يجيب كل الباقات, ما رح استخدمه لانه خليت البطاقات ثابتين من الفرونت
 $query = "SELECT a.*, c.category_name 
           FROM arrangements a
           JOIN categories c ON a.category_id = c.category_id
@@ -10,7 +9,6 @@ $query = "SELECT a.*, c.category_name
           ORDER BY a.arrangement_id";
 $result = $conn->query($query);
 
-// نحسب عدد العناصر بالسلة, عشان اظهره فوق
 $cart_count = 0;
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     foreach ($_SESSION['cart'] as $item) {

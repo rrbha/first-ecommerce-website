@@ -67,7 +67,22 @@ $flowers_result = $conn->query($flowers_query);
                     <li class="nav-item">
                         <button class="icon-btn" onclick="window.location.href='cart.php'">
                             <i class="bi bi-cart3"></i>
-                            <span class="cart-badge">0</span>
+                            <span class="cart-badge">
+                                <?php
+                                $cart_count = 0;
+                                if (isset($_SESSION['cart'])) {
+                                    foreach ($_SESSION['cart'] as $item) {
+                                        $cart_count += $item['quantity'];
+                                    }
+                                }
+                                if (isset($_SESSION['custom_order'])) {
+                                    foreach ($_SESSION['custom_order'] as $flower) {
+                                        $cart_count += $flower['qty'];
+                                    }
+                                }
+                                echo $cart_count;
+                                ?>
+                            </span>
                         </button>
                     </li>
                 </ul>
@@ -89,135 +104,135 @@ $flowers_result = $conn->query($flowers_query);
         </div>
     </div>
 
-   <!-- MAIN CONTENT -->
-<section class="customize-section">
-    <div class="container">
-        <form method="POST" action="checkout.php" id="customBouquetForm">
-            <input type="hidden" name="order_type" value="custom">
+    <!-- MAIN CONTENT -->
+    <section class="customize-section">
+        <div class="container">
+            <form method="POST" action="checkout.php" id="customBouquetForm">
+                <input type="hidden" name="order_type" value="custom">
 
-            <!-- Flowers Grid -->
-            <div class="section-card">
-                <h3 class="section-card-title">
-                    <i class="bi bi-flower1"></i> Available Flowers
-                </h3>
-                <div class="row g-3">
-                    <?php
-                    $flower_num = 1;
-                    while ($flower = $flowers_result->fetch_assoc()){
-                        $stock_class = $flower['stock_quantity'] < 30 ? 'low' : 'available';
-                        $stock_icon = $flower['stock_quantity'] < 30 ? 'bi-exclamation-circle' : 'bi-check-circle';
-                    ?>
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                            <div class="flower-card">
-                                <img src="<?php echo $flower['image_url']; ?>" alt="<?php echo $flower['flower_name']; ?>" class="flower-card-img">
-                                <div class="flower-card-body">
-                                    <h5 class="flower-name"><?php echo $flower['flower_name']; ?></h5>
-                                    <p class="flower-color"><i class="bi bi-palette"></i> <?php echo $flower['color']; ?></p>
-                                    <p class="flower-price">$<?php echo number_format($flower['unit_price'], 2); ?> / stem</p>
-                                    <p class="flower-stock <?php echo $stock_class; ?>">
-                                        <i class="bi <?php echo $stock_icon; ?>"></i>
-                                        <?php echo $flower['stock_quantity'] < 30 ? 'Low Stock' : 'In Stock'; ?> (<?php echo $flower['stock_quantity']; ?>)
-                                    </p>
-                                    <div class="mb-2">
-                                        <label class="form-label" style="font-size: 0.85rem;">Quantity:</label>
-                                        <input type="number" id="qty_<?php echo $flower_num; ?>" class="form-control form-control-sm"
-                                            min="0" max="<?php echo $flower['stock_quantity']; ?>" value="0" placeholder="0">
+                <!-- Flowers Grid -->
+                <div class="section-card">
+                    <h3 class="section-card-title">
+                        <i class="bi bi-flower1"></i> Available Flowers
+                    </h3>
+                    <div class="row g-3">
+                        <?php
+                        $flower_num = 1;
+                        while ($flower = $flowers_result->fetch_assoc()) {
+                            $stock_class = $flower['stock_quantity'] < 30 ? 'low' : 'available';
+                            $stock_icon = $flower['stock_quantity'] < 30 ? 'bi-exclamation-circle' : 'bi-check-circle';
+                        ?>
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                                <div class="flower-card">
+                                    <img src="<?php echo $flower['image_url']; ?>" alt="<?php echo $flower['flower_name']; ?>" class="flower-card-img">
+                                    <div class="flower-card-body">
+                                        <h5 class="flower-name"><?php echo $flower['flower_name']; ?></h5>
+                                        <p class="flower-color"><i class="bi bi-palette"></i> <?php echo $flower['color']; ?></p>
+                                        <p class="flower-price">$<?php echo number_format($flower['unit_price'], 2); ?> / stem</p>
+                                        <p class="flower-stock <?php echo $stock_class; ?>">
+                                            <i class="bi <?php echo $stock_icon; ?>"></i>
+                                            <?php echo $flower['stock_quantity'] < 30 ? 'Low Stock' : 'In Stock'; ?> (<?php echo $flower['stock_quantity']; ?>)
+                                        </p>
+                                        <div class="mb-2">
+                                            <label class="form-label" style="font-size: 0.85rem;">Quantity:</label>
+                                            <input type="number" id="qty_<?php echo $flower_num; ?>" class="form-control form-control-sm"
+                                                min="0" max="<?php echo $flower['stock_quantity']; ?>" value="0" placeholder="0">
+                                        </div>
+                                        <button type="button" class="btn-add-flower"
+                                            onclick="selectFlower('<?php echo $flower['flower_name']; ?>', 'qty_<?php echo $flower_num; ?>', <?php echo $flower_num; ?>)">
+                                            <i class="bi bi-plus-circle"></i> Select
+                                        </button>
+
+                                        <input type="hidden" name="flower_<?php echo $flower_num; ?>_qty" id="flower_<?php echo $flower_num; ?>_qty" value="0">
+                                        <input type="hidden" name="flower_<?php echo $flower_num; ?>_id" value="<?php echo $flower['flower_id']; ?>">
+                                        <input type="hidden" name="flower_<?php echo $flower_num; ?>_name" value="<?php echo $flower['flower_name']; ?>">
+                                        <input type="hidden" name="flower_<?php echo $flower_num; ?>_price" value="<?php echo $flower['unit_price']; ?>">
+                                        <input type="hidden" name="flower_<?php echo $flower_num; ?>_image" value="<?php echo $flower['image_url']; ?>">
                                     </div>
-                                    <button type="button" class="btn-add-flower"
-                                        onclick="selectFlower('<?php echo $flower['flower_name']; ?>', 'qty_<?php echo $flower_num; ?>', <?php echo $flower_num; ?>)">
-                                        <i class="bi bi-plus-circle"></i> Select
-                                    </button>
-
-                                    <input type="hidden" name="flower_<?php echo $flower_num; ?>_qty" id="flower_<?php echo $flower_num; ?>_qty" value="0">
-                                    <input type="hidden" name="flower_<?php echo $flower_num; ?>_id" value="<?php echo $flower['flower_id']; ?>">
-                                    <input type="hidden" name="flower_<?php echo $flower_num; ?>_name" value="<?php echo $flower['flower_name']; ?>">
-                                    <input type="hidden" name="flower_<?php echo $flower_num; ?>_price" value="<?php echo $flower['unit_price']; ?>">
-                                    <input type="hidden" name="flower_<?php echo $flower_num; ?>_image" value="<?php echo $flower['image_url']; ?>">
                                 </div>
                             </div>
-                        </div>
-                    <?php
-                        $flower_num++;
-                    }
-                    ?>
+                        <?php
+                            $flower_num++;
+                        }
+                        ?>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Proceed to Checkout Button -->
-            <div class="mt-5 mb-5">
-                <div class="section-card" style="background: linear-gradient(135deg, var(--beige-light) 0%, white 100%); border: 2px solid var(--turquoise); padding: 2rem;">
-                    <div class="row align-items-center">
-                        <div class="col-12 col-md-7 mb-3 mb-md-0">
-                            <h4 style="color: var(--crimson); margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;">
-                                <i class="bi bi-check-circle" style="color: var(--turquoise);"></i> Ready to Order?
-                            </h4>
-                            <p style="color: var(--text-light); margin: 0; font-size: 0.95rem;">
-                                Continue to checkout to complete your custom bouquet order
-                            </p>
-                        </div>
-                        <div class="col-12 col-md-5 text-md-end">
-                            <button type="submit" class="btn btn-place-order" style="width: 100%; max-width: 300px;">
-                                <i class="bi bi-arrow-right-circle"></i> Proceed to Checkout
-                            </button>
+                <!-- Proceed to Checkout Button -->
+                <div class="mt-5 mb-5">
+                    <div class="section-card" style="background: linear-gradient(135deg, var(--beige-light) 0%, white 100%); border: 2px solid var(--turquoise); padding: 2rem;">
+                        <div class="row align-items-center">
+                            <div class="col-12 col-md-7 mb-3 mb-md-0">
+                                <h4 style="color: var(--crimson); margin-bottom: 0.5rem; font-family: 'Playfair Display', serif;">
+                                    <i class="bi bi-check-circle" style="color: var(--turquoise);"></i> Ready to Order?
+                                </h4>
+                                <p style="color: var(--text-light); margin: 0; font-size: 0.95rem;">
+                                    Continue to checkout to complete your custom bouquet order
+                                </p>
+                            </div>
+                            <div class="col-12 col-md-5 text-md-end">
+                                <button type="submit" class="btn btn-place-order" style="width: 100%; max-width: 300px;">
+                                    <i class="bi bi-arrow-right-circle"></i> Proceed to Checkout
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </form>
-    </div>
-</section>
+            </form>
+        </div>
+    </section>
 
     <!-- FOOTER -->
-<footer id="contact">
-    <div class="container">
-        <div class="row">
-            <!-- Bloomify Section -->
-            <div class="col-12 col-sm-12 col-md-6 col-lg-4 mb-4">
-                <h5><i class="bi bi-flower1"></i> Bloomify</h5>
-                <p>Creating beautiful moments with fresh flowers since 2025.</p>
-                <div class="social-icons">
-                    <a href="#"><i class="bi bi-facebook"></i></a>
-                    <a href="#"><i class="bi bi-instagram"></i></a>
-                    <a href="#"><i class="bi bi-twitter"></i></a>
-                    <a href="#"><i class="bi bi-pinterest"></i></a>
+    <footer id="contact">
+        <div class="container">
+            <div class="row">
+                <!-- Bloomify Section -->
+                <div class="col-12 col-sm-12 col-md-6 col-lg-4 mb-4">
+                    <h5><i class="bi bi-flower1"></i> Bloomify</h5>
+                    <p>Creating beautiful moments with fresh flowers since 2025.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="bi bi-facebook"></i></a>
+                        <a href="#"><i class="bi bi-instagram"></i></a>
+                        <a href="#"><i class="bi bi-twitter"></i></a>
+                        <a href="#"><i class="bi bi-pinterest"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-12 col-sm-6 col-md-6 col-lg-2 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="Products.php">Products</a></li>
+                        <li><a href="customize.php">Custom Design</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer Service -->
+                <div class="col-12 col-sm-6 col-md-6 col-lg-3 mb-4">
+                    <h5>Customer Service</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Delivery Info</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="col-12 col-sm-6 col-md-6 col-lg-3 mb-4">
+                    <h5>Contact Info</h5>
+                    <p><i class="bi bi-geo-alt"></i> 123 Flower Street, City</p>
+                    <p><i class="bi bi-telephone"></i> +907 (555) 123-4567</p>
+                    <p><i class="bi bi-envelope"></i> info@Bloomify.com</p>
                 </div>
             </div>
-            
-            <!-- Quick Links -->
-            <div class="col-12 col-sm-6 col-md-6 col-lg-2 mb-4">
-                <h5>Quick Links</h5>
-                <ul class="list-unstyled">
-                    <li><a href="#">About Us</a></li>
-                    <li><a href="Products.php">Products</a></li>
-                    <li><a href="customize.php">Custom Design</a></li>
-                    <li><a href="#">Blog</a></li>
-                </ul>
-            </div>
-            
-            <!-- Customer Service -->
-            <div class="col-12 col-sm-6 col-md-6 col-lg-3 mb-4">
-                <h5>Customer Service</h5>
-                <ul class="list-unstyled">
-                    <li><a href="#">Contact Us</a></li>
-                    <li><a href="#">Delivery Info</a></li>
-                    <li><a href="#">Returns</a></li>
-                    <li><a href="#">FAQ</a></li>
-                </ul>
-            </div>
-            
-            <!-- Contact Info -->
-            <div class="col-12 col-sm-6 col-md-6 col-lg-3 mb-4">
-                <h5>Contact Info</h5>
-                <p><i class="bi bi-geo-alt"></i> 123 Flower Street, City</p>
-                <p><i class="bi bi-telephone"></i> +907 (555) 123-4567</p>
-                <p><i class="bi bi-envelope"></i> info@Bloomify.com</p>
+            <div class="copyright">
+                <p>&copy; 2025 Bloomify. All Rights Reserved.</p>
             </div>
         </div>
-        <div class="copyright">
-            <p>&copy; 2025 Bloomify. All Rights Reserved.</p>
-        </div>
-    </div>
-</footer>
+    </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>

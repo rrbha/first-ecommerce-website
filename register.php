@@ -24,12 +24,12 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     if($password !== $confirmPassword)
         echo"check confirm password";
 
-    $parts=explode(' ', $username);// عشان اجزء الاسم واحفظه في الداتابيز في الشقين
-    $first_name=$parts[0];//يعني رح ياخذ الشق الايمن من الاسم يلي هو اول كلمة
+    $parts=explode(' ', $username);
+    $first_name=$parts[0];
     $last_name='';
     if(count($parts)>1){
-        array_shift($parts);//رح يشيل الاسم الاول يلي هو اول شق من الجملة
-        $last_name=implode(' ',$parts);//رح يجمع الباقي ويحفظهم في هذا المتغير
+        array_shift($parts);
+        $last_name=implode(' ',$parts);
     }
     $result=$conn->query("INSERT INTO customers (first_name,last_name, email, password) VALUES ('$first_name','$last_name','$email', '$password')");    
     if($result==TRUE){

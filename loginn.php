@@ -7,7 +7,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     $password="";
 
 
-    if(isset($_POST["email"]))//  يعني هل يوجد فيلد اسمه ايميل في هاي المصفوفة
+    if(isset($_POST["email"]))
         $email=$_POST["email"];
 
     if(isset($_POST["password"]))
@@ -16,7 +16,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     $result=$conn->query("SELECT* from customers where email='$email' and password='$password'");
     
     if($result->num_rows > 0){
-        $row = $result->fetch_assoc();//بعطيني السطر الجاي من النتيجة وبحوله لمصفوفة عشان استعمل البيانات
+        $row = $result->fetch_assoc();
         $_SESSION["customer_id"] = $row["customer_id"]; 
         header("location:index.php");
     }

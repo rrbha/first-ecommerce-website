@@ -2,7 +2,6 @@
 require "config.php";
 session_start();
 
-// التحقق من تسجيل الدخول
 if (!isset($_SESSION["customer_id"])) {
     header("Location: loginn.php");
     exit;
@@ -10,7 +9,6 @@ if (!isset($_SESSION["customer_id"])) {
 
 $customer_id = $_SESSION["customer_id"];
 
-// بجيب الطلبات من الداتابيز حسب الاجدد
 $sql = "SELECT * FROM orders WHERE customer_id = $customer_id ORDER BY order_date DESC";
 $result = $conn->query($sql);
 ?>
@@ -114,7 +112,6 @@ $result = $conn->query($sql);
                     <?php
                     if ($result->num_rows > 0) {
                         while ($row = $result->fetch_assoc()) {
-                            // تجهيز البيانات
                             $order_id = $row['order_id'];
                             $status = $row['status'];
                             $order_date = date("Y-m-d", strtotime($row['order_date']));
@@ -189,7 +186,6 @@ $result = $conn->query($sql);
                     <?php
                         }
                     } else {
-                        // في حال لا يوجد طلبات
                         echo '<div class="alert alert-info text-center p-5">You have no orders yet. <a href="Products.php" class="alert-link">Start Shopping</a></div>';
                     }
                     ?>

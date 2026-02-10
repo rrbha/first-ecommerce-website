@@ -2,19 +2,17 @@
 session_start();
 require "config.php";
 
-// لازم يكون داخل السلة عناصر
-if (!isset($_SESSION["cart"]) || count($_SESSION["cart"]) == 0) {
-    die("Your cart is empty. Cannot place order.");
+if ((empty($_SESSION["cart"]) || !isset($_SESSION["cart"])) && (empty($_SESSION["custom_order"]) || !isset($_SESSION["custom_order"]))) {
+    die("Your cart is empty.");
 }
 
-// لازم يكون المستخدم مسجل دخول
+
 if (!isset($_SESSION["customer_id"])) {
     die("You must log in to place an order.");
 }
 
 $customer_id = $_SESSION["customer_id"];
 
-// استقبال بيانات الفورم
 $customer_name = $_POST["customer_name"];
 $customer_email = $_POST["customer_email"];
 $customer_phone = $_POST["customer_phone"];
@@ -25,7 +23,6 @@ $card_message = $_POST["card_message"];
 $special_instructions = $_POST["special_instructions"];
 $payment_method = $_POST["payment_method"];
 
-// حساب subtotal من السلة
 $subtotal = 0;
 foreach ($_SESSION["cart"] as $item) {
     $subtotal += $item["price"] * $item["quantity"];
@@ -38,7 +35,6 @@ if (isset($_SESSION['custom_total'])) {
 $delivery_fee = 10;
 $total_amount = $subtotal + $delivery_fee;
 
-// إضافة الطلب إلى جدول orders
 $order_sql = "
     INSERT INTO orders 
     (customer_id, order_date, delivery_date, delivery_time, delivery_address, 
@@ -52,10 +48,8 @@ if (!$conn->query($order_sql)) {
     die("Error inserting order: " . $conn->error);
 }
 
-// الحصول على order_id
-$order_id = $conn->insert_id;//عشان يعطيني رقم الطلب الجديد يلي دخل على الداتابيز, بستخدم هاي الخاصية
+$order_id = $conn->insert_id;
 
-// اضافة كل عنصر من السلة على جدول order_arrangements
 foreach ($_SESSION["cart"] as $item) {
     $arrangement_id = $item["arrangement_id"];
     $qty = $item["quantity"];
@@ -68,49 +62,41 @@ foreach ($_SESSION["cart"] as $item) {
 
     $conn->query($details_sql);
 
-    // تقليل الكمية من المخزون
-        $update_stock_sql = "
+    $update_stock_sql = "
             UPDATE arrangements 
             SET stock_quantity = stock_quantity - $qty 
             WHERE arrangement_id = $arrangement_id
         ";
-        $conn->query($update_stock_sql);
+    $conn->query($update_stock_sql);
 }
 
-// اضافة عناصر الطلب
 
-// اذا كان فيه طلب مخصص (Custom)
 if (isset($_SESSION['custom_order']) && !empty($_SESSION['custom_order'])) {
 
-    // نلف على كل وردة محفوظة في السيشن
     foreach ($_SESSION['custom_order'] as $flower) {
         $flower_id = $flower['id'];
         $qty = $flower['qty'];
-        $price = $flower['price']; // سعر الحبة
-        $subtotal = $qty * $price;    // السعر الكلي لهذا النوع
+        $price = $flower['price'];
+        $subtotal = $qty * $price;
 
-        // جملة الإضافة لجدول الوردات المخصصة
         $sql_custom = "INSERT INTO custom_order_flowers (order_id, flower_id, quantity, subtotal)
                        VALUES ($order_id, $flower_id, $qty, $subtotal)";
-        
+
         if (!$conn->query($sql_custom)) {
-             //echo "error: " . $conn->error; 
+            //echo "error: " . $conn->error; 
         }
+
+        $update_flower_stock = "UPDATE flowers SET stock_quantity = stock_quantity - $qty WHERE flower_id = $flower_id";
+        $conn->query($update_flower_stock);
     }
 
-    // تنظيف السيشن بعد الحفظ
     unset($_SESSION['custom_order']);
     unset($_SESSION['custom_total']);
-
 }
 
-
-    // نحذف السلة
-    $_SESSION['cart'] = null;
-
+$_SESSION['cart'] = null;
 
 
 header("Location: orders.php");
 exit;
-
 ?>

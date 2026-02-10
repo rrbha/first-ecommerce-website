@@ -2,7 +2,6 @@
 session_start();
 require "config.php";
 
-// بحسب عدد العناصر بالسلة
 $cart_count = 0;
 if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     foreach ($_SESSION['cart'] as $item) {
@@ -166,13 +165,15 @@ if (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                             <span>$<?php echo ($total_price > 0) ? $total_price + 10 : 0; ?></span>
                         </div>
 
-                        <?php if ($total_price > 0) {
+                        <?php
+                        if ($total_price > 0 || (!empty($_SESSION['custom_order']))) {
                             echo ' <form method="post" action="checkout.php">
-                                <button type="submit" class="btn-checkout">
-                                    <i class="bi bi-credit-card"></i> Proceed to Checkout
-                                </button>
-                            </form>';
-                        } ?>
+                                   <button type="submit" class="btn-checkout">
+                                   <i class="bi bi-credit-card"></i> Proceed to Checkout
+                                   </button>
+                                   </form>';
+                        }
+                        ?>
 
                         <div class="continue-shopping">
                             <a href="Products.php"><i class="bi bi-arrow-left"></i> Continue Shopping</a>

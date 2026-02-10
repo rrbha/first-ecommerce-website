@@ -2,7 +2,6 @@
 require "config.php";
 session_start();
 
-// اذا كان الطلب مخصص
 if (isset($_POST['order_type']) && $_POST['order_type'] == 'custom') {
 
     $total = 0;
@@ -80,15 +79,11 @@ if (isset($_POST['order_type']) && $_POST['order_type'] == 'custom') {
         $total += $_POST['flower_6_qty'] * $_POST['flower_6_price'];
     }
 
-    // بحفظهم في السيشن
     $_SESSION['custom_order'] = $custom_flowers;
     $_SESSION['custom_total'] = $total;
 }
 
-// نجيب البيانات من السيشن
 
-
-// نجيب البيانات من السيشن
 $final_total = 0;
 
 // حساب السلة العادية
@@ -113,29 +108,6 @@ if ($final_total == 0) {
 $delivery = 10;
 $final_price = $final_total + $delivery;
 
-
-// if (isset($_SESSION['custom_total'])) {
-//     $final_total = $_SESSION['custom_total'];
-// } else if (isset($_SESSION['cart'])) {
-//     $final_total = 0;
-
-//     // حساب السلة العادية
-//     $counter = 0;
-//     $cart_items = $_SESSION['cart'];
-
-//     while ($counter < count($cart_items)) {
-//         $item = $cart_items[$counter];
-//         $final_total += $item['price'] * $item['quantity'];
-//         $counter = $counter + 1;
-//     }
-// } else {
-//     header("Location: index.php");
-//     exit;
-// }
-
-// // الحسابات النهائية
-// $delivery = 10;
-// $final_price = $final_total + $delivery;
 ?>
 
 <!DOCTYPE html>

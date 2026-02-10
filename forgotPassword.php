@@ -7,13 +7,6 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
 
     if(isset($_POST["email"]))
         $email = $_POST["email"];
-
-    // $result = $conn->query("SELECT email FROM customers WHERE email='$email'");
-
-    // if($result->num_rows > 0)
-    //     $flag = 1; // Email موجود
-    // else
-    //     $flag = -1; // Email غير موجود
 }
 ?>
 <!DOCTYPE html>

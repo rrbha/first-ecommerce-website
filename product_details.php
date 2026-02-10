@@ -4,7 +4,6 @@ require "config.php";
 
 $arrangement_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
-// جيب تفاصيل الباقة من الداتابيز
 $query = "SELECT a.*, c.category_name 
           FROM arrangements a
           LEFT JOIN categories c ON a.category_id = c.category_id
@@ -33,14 +32,12 @@ while($row = $occ_result->fetch_assoc()) {
 $occasion_text = !empty($occasion_names) ? implode(", ", $occasion_names) : "General";
 
 
-// جيب الزهور يلي بالباقة
 $query_flowers = "SELECT f.flower_name, f.color, af.quantity, f.unit_price
                   FROM arrangement_flowers af
                   JOIN flowers f ON af.flower_id = f.flower_id
                   WHERE af.arrangement_id = $arrangement_id";
 $flowers_result = $conn->query($query_flowers);
 
-// حساب السلة
 $cart_count = 0;
 if (isset($_SESSION['cart'])) {
     foreach ($_SESSION['cart'] as $item) {
